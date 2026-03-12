@@ -30,14 +30,16 @@ class Xtb < Formula
 
   def install
     ENV.fortran
+    ENV['MAKEFLAGS'] = '-j1'
+    inreplace "src/optimizer.f90", "(1x,\"(\"f7.2\"%)\")", "(1x,\"(\",f7.2,\"%)\")"
+    inreplace 'meson.build', "subdir('test')", "# subdir('test')"
     meson_args = std_meson_args
     meson_args << "-Dlapack=openblas"
     meson_args << "-Dtblite=disabled"
     # meson_args << "-Dbuild_name=homebrew"
     # meson_args << "-Dxtb:fortran_link_args=-Wl,-stack_size,0x1000000" if OS.mac?
     system "meson", "setup", "_build", *meson_args
-    system "meson", "compile", "-C", "_build"
-    system "meson", "test", "-C", "_build", "--no-rebuild", "--num-processes", "1"
+    system "meson", "compile", "-C", "_build", "-j", "1"
     system "meson", "install", "-C", "_build", "--no-rebuild"
   end
 

@@ -28,6 +28,7 @@ class Crest < Formula
 
   def install
     ENV.fortran
+    inreplace "src/symmetry_i.c", /\btrue\b/, "crest_true"
     meson_args = std_meson_args
     meson_args << "-Dla_backend=openblas"
     meson_args << "-Dfortran_args=-ffree-line-length-none"
